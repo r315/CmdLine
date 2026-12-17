@@ -1,6 +1,6 @@
 #include "cmdsump.h"
 #include "debug.h"
-#include "board.h"
+#include "app.h"
 #include "wdt.h"
 #include "clock.h"
 #include "la.h"
@@ -166,16 +166,15 @@ char CmdSump::execute(int argc, char **argv)
 
     if(CMD_IS_PARM_1("start")){
         while(1){
-            if(console.available()){
-                uint8_t input_byte;
-                console.read((char*)&input_byte, 1);
+            if(console->available()){
+                uint8_t input_byte = console->getch();
                 sumpCommand(input_byte);
             }
             WDT_Reset();
             uint32_t acquired;
             if((acquired = sampler_acquire_samples()) > 0){
                 /* Write captured samples out */
-                console.write((const char*)sampler_get_samples(), acquired);
+                console->write((const char*)sampler_get_samples(), acquired);
             }
         }
     }
